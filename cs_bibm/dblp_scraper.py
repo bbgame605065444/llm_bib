@@ -179,18 +179,27 @@ class DBLPScraper:
             # Map DBLP keys to proper venue search terms
             venue_search_map = {
                 'nips': 'neurips',
-                'aaai': 'aaai', 
+                'aaai': 'aaai',
                 'icml': 'icml',
                 'iclr': 'iclr',
                 'acl': 'acl',
                 'emnlp': 'emnlp',
+                'naacl': 'naacl',
                 'cvpr': 'cvpr',
                 'iccv': 'iccv',
                 'eccv': 'eccv',
                 'ijcai': 'ijcai',
                 'uai': 'uai',
                 'colt': 'colt',
-                'corl': 'corl'
+                'corl': 'corl',
+                'colm': 'colm',
+                'mlsys': 'mlsys',
+                'iwslt': 'iwslt',
+                'interspeech': 'interspeech',
+                'ndss': 'ndss',
+                'uss': 'usenix security',
+                'osdi': 'osdi',
+                'fast': 'fast',
             }
             
             search_term = venue_search_map.get(conf_name, conf_name)
@@ -210,11 +219,27 @@ class DBLPScraper:
             # Parse XML response
             papers = self._parse_dblp_xml(response.text, year)
             
-            # Handle pagination if needed
-            if max_papers == 0 or len(papers) < max_papers:
-                # Check if there are more results and fetch them
-                # DBLP API supports pagination through 'f' parameter
-                pass  # For now, limit to first 1000 results
+            # Handle pagination for large conferences
+            batch_size = params['h']
+            if len(papers) >= batch_size:
+                offset = batch_size
+                while True:
+                    if max_papers > 0 and len(papers) >= max_papers:
+                        break
+                    params['f'] = offset
+                    time.sleep(self.rate_limit_delay)
+                    try:
+                        resp = self.session.get(self.api_url, params=params, timeout=30)
+                        resp.raise_for_status()
+                        batch = self._parse_dblp_xml(resp.text, year)
+                        if not batch:
+                            break
+                        papers.extend(batch)
+                        offset += batch_size
+                        self.logger.info(f"Pagination: fetched {len(papers)} papers so far")
+                    except Exception as page_err:
+                        self.logger.warning(f"Pagination stopped: {page_err}")
+                        break
             
         except Exception as e:
             self.logger.error(f"Error searching DBLP API: {e}")

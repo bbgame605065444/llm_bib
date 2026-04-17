@@ -23,8 +23,8 @@ class ArxivMatcher:
         self.session = requests.Session()
         self.logger = self._setup_logging()
         
-        # Cache for API results to avoid duplicate queries
         self._search_cache = {}
+        self._cache_max_size = 5000
     
     def _setup_logging(self) -> logging.Logger:
         """Setup logging for arXiv matcher"""
@@ -220,7 +220,10 @@ class ArxivMatcher:
             
             results = self._parse_arxiv_xml(response.text)
             
-            # Cache results
+            if len(self._search_cache) >= self._cache_max_size:
+                oldest_keys = list(self._search_cache.keys())[:len(self._search_cache) // 2]
+                for k in oldest_keys:
+                    del self._search_cache[k]
             self._search_cache[cache_key] = results
             
             return results

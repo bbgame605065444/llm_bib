@@ -32,7 +32,7 @@ class ConferenceCLI:
         try:
             args.func(args)
         except KeyboardInterrupt:
-            print("\\n⚠️  Operation interrupted by user")
+            print("\n⚠️  Operation interrupted by user")
             sys.exit(1)
         except Exception as e:
             print(f"❌ Error: {e}")
@@ -194,7 +194,7 @@ Examples:
             by_type[type_name].append(conf)
         
         for conf_type, confs in sorted(by_type.items()):
-            print(f"\\n🏷️  {conf_type}")
+            print(f"\n🏷️  {conf_type}")
             print("-" * 40)
             
             for conf in sorted(confs, key=lambda x: x.acronym):
@@ -202,7 +202,7 @@ Examples:
                 print(f"  {conf.acronym:12} | {conf.full_name[:50]:50} | {years_str}")
                 print(f"  {'':12} | DBLP: {conf.dblp_key:20} | ~{conf.typical_paper_count:,} papers/year")
         
-        print(f"\\n📊 Total: {len(conferences)} conferences")
+        print(f"\n📊 Total: {len(conferences)} conferences")
     
     def cmd_scrape(self, args):
         """Scrape specific conferences"""
@@ -233,7 +233,7 @@ Examples:
         # Scrape each conference
         total_papers = 0
         for conf_name in args.conferences:
-            print(f"\\n🔄 Scraping {conf_name.upper()}...")
+            print(f"\n🔄 Scraping {conf_name.upper()}...")
             
             try:
                 results = scraper.scrape_conference(
@@ -251,7 +251,7 @@ Examples:
             except Exception as e:
                 print(f"❌ {conf_name.upper()}: {e}")
         
-        print(f"\\n🎉 Total papers scraped: {total_papers:,}")
+        print(f"\n🎉 Total papers scraped: {total_papers:,}")
     
     def cmd_scrape_by_type(self, args):
         """Scrape conferences by type"""
@@ -311,13 +311,13 @@ Examples:
             print(f"Limited to top {args.max_conferences} conferences")
         
         # Confirm with user
-        confirm = input("\\n🤔 Proceed with bulk scraping? [y/N]: ")
+        confirm = input("\n🤔 Proceed with bulk scraping? [y/N]: ")
         if confirm.lower() != 'y':
             print("❌ Operation cancelled")
             return
         
         # Start bulk scraping
-        print("\\n🚀 Starting bulk scraping...")
+        print("\n🚀 Starting bulk scraping...")
         results = scraper.scrape_all_conferences(
             years=years,
             max_papers_per_venue=args.max_papers_per_venue,
@@ -342,7 +342,7 @@ Examples:
             print(f"Database size: {stats.get('database_size_mb', 0):.1f} MB")
             
             # Quality metrics
-            print(f"\\n📈 QUALITY METRICS")
+            print(f"\n📈 QUALITY METRICS")
             print(f"Papers with DOI: {stats.get('papers_with_doi', 0):,}")
             print(f"Papers with arXiv: {stats.get('papers_with_arxiv', 0):,}")
             print(f"Papers with PDF: {stats.get('papers_with_pdf', 0):,}")
@@ -351,19 +351,19 @@ Examples:
             if args.detailed:
                 # Year distribution
                 if 'papers_by_year' in stats:
-                    print(f"\\n📅 PAPERS BY YEAR")
+                    print(f"\n📅 PAPERS BY YEAR")
                     for year, count in sorted(stats['papers_by_year'].items()):
                         print(f"  {year}: {count:,}")
                 
                 # Top venues
                 if 'top_venues' in stats:
-                    print(f"\\n🏛️  TOP VENUES")
+                    print(f"\n🏛️  TOP VENUES")
                     for venue, count in list(stats['top_venues'].items())[:10]:
                         print(f"  {venue:12}: {count:,}")
                 
                 # Source distribution
                 if 'papers_by_source' in stats:
-                    print(f"\\n🔍 PAPERS BY SOURCE")
+                    print(f"\n🔍 PAPERS BY SOURCE")
                     for source, count in stats['papers_by_source'].items():
                         print(f"  {source:12}: {count:,}")
                         
@@ -418,7 +418,7 @@ Examples:
                 print("❌ No papers found")
                 return
             
-            print(f"Found {len(papers)} papers:\\n")
+            print(f"Found {len(papers)} papers:\n")
             
             for i, paper in enumerate(papers[:args.limit], 1):
                 print(f"{i:2d}. {paper.get('title', 'No title')}")
@@ -450,7 +450,7 @@ Examples:
         else:
             print("Conferences: All registered")
         
-        print(f"\\n📈 ESTIMATES")
+        print(f"\n📈 ESTIMATES")
         print("-" * 30)
         
         for conf, count in sorted(estimates.items()):
@@ -469,13 +469,13 @@ Examples:
         print(f"Database path: {args.db_path}")
         
         # Conference types
-        print(f"\\n🏷️  CONFERENCE TYPES")
+        print(f"\n🏷️  CONFERENCE TYPES")
         for conf_type in ConferenceType:
             confs = self.registry.get_conferences_by_type(conf_type)
             print(f"  {conf_type.value}: {len(confs)} conferences")
         
         # Top conferences by paper count
-        print(f"\\n🏆 TOP CONFERENCES (by estimated papers)")
+        print(f"\n🏆 TOP CONFERENCES (by estimated papers)")
         priority = self.registry.get_scraping_priority()[:10]
         for i, acronym in enumerate(priority, 1):
             conf = self.registry.get_conference(acronym)
@@ -487,13 +487,13 @@ Examples:
             try:
                 db = DatabaseManager(args.db_path)
                 stats = db.get_database_stats()
-                print(f"\\n💾 DATABASE STATUS")
+                print(f"\n💾 DATABASE STATUS")
                 print(f"  Papers in database: {stats.get('total_papers', 0):,}")
                 print(f"  Database size: {stats.get('database_size_mb', 0):.1f} MB")
             except:
-                print(f"\\n💾 Database exists but unable to read statistics")
+                print(f"\n💾 Database exists but unable to read statistics")
         else:
-            print(f"\\n💾 Database not found (will be created on first scrape)")
+            print(f"\n💾 Database not found (will be created on first scrape)")
     
     def _create_scraper(self, args) -> ConferenceScraper:
         """Create scraper instance with CLI arguments"""
@@ -508,7 +508,7 @@ Examples:
         """Print formatted scraping summary"""
         stats = results.get('statistics', {})
         
-        print(f"\\n🎉 SCRAPING COMPLETED")
+        print(f"\n🎉 SCRAPING COMPLETED")
         print("=" * 50)
         print(f"Duration: {self._format_duration(stats)}")
         print(f"Conferences scraped: {stats.get('conferences_scraped', 0)}")
@@ -542,11 +542,34 @@ Examples:
         else:
             return f"{minutes}m"
     
-    def _export_to_json(self, db: DatabaseManager, output_path: str, 
+    def _export_to_json(self, db: DatabaseManager, output_path: str,
                        venue: Optional[str], year: Optional[int]):
         """Export data to JSON format"""
-        # This would be implemented based on specific JSON export requirements
-        print("🚧 JSON export not yet implemented")
+        if venue:
+            papers = db.get_papers_by_venue(venue, year)
+        else:
+            papers = db.search_papers("", limit=100000)
+
+        if not papers:
+            print("❌ No papers to export")
+            return
+
+        for paper in papers:
+            if isinstance(paper.get('authors'), str):
+                try:
+                    paper['authors'] = json.loads(paper['authors'])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+            if isinstance(paper.get('keywords'), str):
+                try:
+                    paper['keywords'] = json.loads(paper['keywords'])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+
+        with open(output_path, 'w', encoding='utf-8') as f:
+            json.dump(papers, f, indent=2, ensure_ascii=False, default=str)
+
+        print(f"✅ Exported {len(papers)} papers to: {output_path}")
     
     def _export_to_excel(self, db: DatabaseManager, output_path: str, 
                         venue: Optional[str], year: Optional[int]):

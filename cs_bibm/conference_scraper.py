@@ -312,8 +312,22 @@ class ConferenceScraper:
     
     def _is_recently_scraped(self, venue: str, year: int, hours_threshold: int = 24) -> bool:
         """Check if venue/year was recently scraped"""
-        # This could be enhanced with actual database checking
-        # For now, always scrape (implement caching logic as needed)
+        try:
+            import sqlite3
+            with sqlite3.connect(self.db_manager.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    SELECT end_time FROM scraping_log
+                    WHERE venue = ? AND year = ? AND success = 1
+                    ORDER BY end_time DESC LIMIT 1
+                """, (venue, year))
+                row = cursor.fetchone()
+                if row and row[0]:
+                    last_scraped = datetime.fromisoformat(str(row[0]))
+                    elapsed = (datetime.now() - last_scraped).total_seconds() / 3600
+                    return elapsed < hours_threshold
+        except Exception as e:
+            self.logger.debug(f"Resume check failed: {e}")
         return False
     
     def _log_scraping_record(self, venue: str, year: int, source: str, 
